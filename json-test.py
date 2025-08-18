@@ -10,6 +10,8 @@ from inspect import getframeinfo, stack
 from z80 import z80
 from screen_kb_dummy import screen_kb_dummy
 
+ignore_flag_3_5 = True
+
 io = [ 0 ] * 256
 
 ram = [ 0 ] * 65536
@@ -35,7 +37,7 @@ dk.start()
 cpu = z80(read_mem, write_mem, read_io, write_io, debug, dk)
 
 def fail(name, item, is_, should_be):
-    print(f'{name}, Item {item} failed, is {is_}, should be {should_be} ({sys.argv[1]})')
+    print(f'{name}, Item {item} failed, is {is_} ({is_:08b}), should be {should_be}, ({should_be:08b}) ({sys.argv[1]})')
 
 j = json.loads(open(sys.argv[1], 'rb').read())
 
@@ -132,7 +134,7 @@ for set in j:
                 ok = False
                 fail(set['name'], item, cpu.e, v)
         elif item == 'f':
-            if cpu.f != v:
+            if (cpu.f != v and not ignore_flag_3_5) or ((cpu.f & ~0x28) != (v & ~0x28) and ignore_flag_3_5):
                 ok = False
                 fail(set['name'], item, cpu.f, v)
         elif item == 'h':

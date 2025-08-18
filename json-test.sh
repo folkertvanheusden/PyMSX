@@ -2,7 +2,7 @@
 
 # requires the testset from https://github.com/raddad772/jsmoo/
 
-for i in /home/folkert/t/jsmoo/misc/tests/GeneratedTests/z80/v1/*.json
+for i in /home/folkert/t/z80/v1/*.json
 do
 	./json-test.py "$i"
 
