@@ -3,6 +3,7 @@
 # (C) 2020 by Folkert van Heusden <mail@vanheusden.com>
 # released under AGPL v3.0
 
+import logging
 import sys
 import time
 from inspect import getframeinfo, stack
@@ -25,13 +26,12 @@ def read_io(a):
 def write_io(a, v):
     io[a] = v
 
-def debug(x):
-    pass
-
 dk = screen_kb_dummy(io)
 dk.start()
 
-cpu = z80(read_mem, write_mem, read_io, write_io, debug, dk)
+logging.basicConfig(level=logging.DEBUG)
+
+cpu = z80(read_mem, write_mem, read_io, write_io, dk)
 
 fh = open('zexall.com', 'rb')
 zex = [ int(b) for b in fh.read() ]

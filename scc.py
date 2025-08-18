@@ -1,11 +1,12 @@
 # (C) 2020 by Folkert van Heusden <mail@vanheusden.com>
 # released under AGPL v3.0
 
+import logging
 import sys
 from typing import List, Tuple
 
 class scc:
-    def __init__(self, scc_rom_file, snd, debug):
+    def __init__(self, scc_rom_file, snd):
         print('Loading SCC rom %s...' % scc_rom_file, file=sys.stderr)
 
         fh = open(scc_rom_file, 'rb')
@@ -17,8 +18,6 @@ class scc:
         self.scc_pages: List[int] = [ 0, 1, 2, 3 ]
 
         self.snd = snd
-
-        self.debug = debug
 
     def get_ios(self):
         return [ [ ] , [ ] ]
@@ -42,7 +41,7 @@ class scc:
 
         if offset >= 0x1000 and offset < 0x1800: # 0x5000, 0x7000 and so on
             and_ = v & (self.n_pages - 1)
-            self.debug('Set bank %d to %d/%d (%04x)' % (bank, v, and_, a))
+            logging.debug('Set bank %d to %d/%d (%04x)' % (bank, v, and_, a))
             self.scc_pages[bank] = and_
 
         elif a >= 0x9800 and a <= 0xafff0:
@@ -50,7 +49,7 @@ class scc:
                 self.snd.set_scc(a & 0xff, v)
 
         else:
-            self.debug('SCC write to %04x not understood' % a)
+            logging.debug('SCC write to %04x not understood' % a)
 
     def read_mem(self, a: int) -> int:
         bank, offset = self.split_addr(a)

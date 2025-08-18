@@ -1,8 +1,9 @@
-#! /usr/bin/python3
+#! /usr/bin/env python3
 
-# (C) 2020 by Folkert van Heusden <mail@vanheusden.com>
+# (C) 2020-2025 by Folkert van Heusden <mail@vanheusden.com>
 # released under AGPL v3.0
 
+import logging
 import sys
 import threading
 import time
@@ -25,7 +26,7 @@ from msxdos2 import msxdos2
 
 abort_time = None # 60
 
-debug_log = None
+logging.basicConfig(level=logging.DEBUG)
 
 io_values: List[int] = [ 0 ] * 256
 io_read: List[Callable[[int], int]] = [ None ] * 256
@@ -33,15 +34,6 @@ io_write: List[Callable[[int, int], None]] = [ None ] * 256
 
 subslot: List[int] = [ 0x00, 0x00, 0x00, 0x00 ]
 has_subslots: List[bool] = [ False, False, False, False ]
-
-def debug(x):
-    #dk.debug('%s' % x)
-
-    if debug_log:
-        fh = open(debug_log, 'a+')
-        fh.write('%s\t%02x %02x\n' % (x, read_page_layout(0), read_mem(0xffff) ^ 0xff))
-        # fh.write('%s\n' % x)
-        fh.close()
 
 slots = [[[None for k in range(4)] for j in range(4)] for i in range(4)]
 
@@ -53,7 +45,7 @@ def put_page(slot: int, subslot: int, page: int, obj):
 def get_page(slot: int, subslot: int, page: int):
     return slots[slot][subslot][page]
 
-mm = memmap(256, debug)
+mm = memmap(256)
 for p in range(0, 4):
     put_page(3, 2, p, mm)
 
@@ -72,23 +64,26 @@ parser.add_option('-M', '--msx-dos2', action='append', dest='msxdos2_rom', help=
 parser.add_option('-T', '--time', action='store_true', dest='time', help='enable RTC')
 (options, args) = parser.parse_args()
 
-debug_log = options.debug_log
+if not options.debug_log is None:
+    logging.basicConfig(filename=options.debug_log, encoding='utf-8', level=logging.DEBUG)
+else:
+    logging.getLogger().setLevel(logging.CRITICAL)
 
 if not options.bb_file:
     print('No BIOS/BASIC ROM selected (e.g. msxbiosbasic.rom)')
     sys.exit(1)
 
 # bb == bios/basic
-bb = rom(options.bb_file, debug, 0x0000)
+bb = rom(options.bb_file, 0x0000)
 put_page(0, 0, 0, bb)
 put_page(0, 0, 1, bb)
 
-snd = sound(debug)
+snd = sound()
 
 if options.scc_rom:
     for o in options.scc_rom:
         parts = o.split(':')
-        scc_obj = scc(parts[2], snd, debug)
+        scc_obj = scc(parts[2], snd)
         scc_slot = int(parts[0])
         scc_subslot = int(parts[1])
         put_page(scc_slot, scc_subslot, 1, scc_obj)
@@ -99,7 +94,7 @@ if options.disk_rom:
         parts = o.split(':')
         disk_slot = int(parts[0])
         disk_subslot = int(parts[1])
-        disk_obj = disk(parts[2], debug, parts[3])
+        disk_obj = disk(parts[2], parts[3])
         put_page(disk_slot, disk_subslot, 1, disk_obj)
 
 if options.rom:
@@ -110,7 +105,7 @@ if options.rom:
         offset = 0x4000
         if len(parts) == 4:
             offset = int(parts[3], 16)
-        rom_obj = gen_rom(parts[2], debug, offset=offset)
+        rom_obj = gen_rom(parts[2], offset=offset)
         page_offset = offset // 0x4000
         for p in range(page_offset, page_offset + rom_obj.get_n_pages()):
             put_page(rom_slot, rom_subslot, p, rom_obj)
@@ -120,13 +115,13 @@ if options.ide_rom:
         parts = o.split(':')
         ide_slot = int(parts[0])
         ide_subslot = int(parts[1])
-        ide_obj = sunriseide(parts[2], debug, parts[3])
+        ide_obj = sunriseide(parts[2], parts[3])
         put_page(ide_slot, ide_subslot, 1, ide_obj)
 
 if options.a16_rom:
     for o in options.a16_rom:
         parts = o.split(':')
-        a16_obj = ascii16kb(parts[2], debug)
+        a16_obj = ascii16kb(parts[2])
         a16_slot = int(parts[0])
         a16_subslot = int(parts[1])
         put_page(a16_slot, a16_subslot, 1, a16_obj)
@@ -135,7 +130,7 @@ if options.a16_rom:
 if options.msxdos2_rom:
     for o in options.msxdos2_rom:
         parts = o.split(':')
-        md2_obj = msxdos2(parts[2], debug)
+        md2_obj = msxdos2(parts[2])
         md2_slot = int(parts[0])
         md2_subslot = int(parts[1])
         put_page(md2_slot, md2_subslot, 1, md2_obj)
@@ -144,7 +139,7 @@ slot_for_page: List[int] = [ 0, 0, 0, 0 ]
 
 clockchip = None
 if options.time:
-    clockchip = RP_5C01(debug)
+    clockchip = RP_5C01()
 
 def get_subslot_for_page(slot: int, page: int):
     if has_subslots[slot]:
@@ -178,7 +173,7 @@ def write_mem(a: int, v: int) -> None:
 
     if a == 0xffff:
         if has_subslots[slot_for_page[3]]:
-            debug('Setting sub-page layout to %02x' % v)
+            logging.debug('Setting sub-page layout to %02x' % v)
             subslot[slot_for_page[3]] = v
             return
 
@@ -186,7 +181,7 @@ def write_mem(a: int, v: int) -> None:
 
     slot = get_page(slot_for_page[page], get_subslot_for_page(slot_for_page[page], page), page)
     if slot == None:
-        debug('Writing %02x to %04x which is not backed by anything (slot: %02x, subslot: %02x)' % (v, a, read_page_layout(0), subslot[slot_for_page[3]]))
+        logging.debug('Writing %02x to %04x which is not backed by anything (slot: %02x, subslot: %02x)' % (v, a, read_page_layout(0), subslot[slot_for_page[3]]))
         return
     
     slot.write_mem(a, v)
@@ -303,9 +298,9 @@ def cpu_thread():
 
 dk = screen_kb(io_values)
 
-cpu = z80(read_mem, write_mem, read_io, write_io, debug, dk)
+cpu = z80(read_mem, write_mem, read_io, write_io, dk)
 
-musicmodule = NMS_1205(cpu, debug)
+musicmodule = NMS_1205(cpu)
 musicmodule.start()
 
 init_io()

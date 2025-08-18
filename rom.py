@@ -1,11 +1,12 @@
 # (C) 2020 by Folkert van Heusden <mail@vanheusden.com>
 # released under AGPL v3.0
 
+import logging
 import sys
 from typing import List
 
 class rom:
-    def __init__(self, rom_file: str, debug, base_address: int):
+    def __init__(self, rom_file: str, base_address: int):
         print('Loading ROM %s...' % rom_file, file=sys.stderr)
 
         fh = open(rom_file, 'rb')
@@ -13,8 +14,6 @@ class rom:
         fh.close()
 
         self.base_address: int = base_address
-
-        self.debug = debug
 
     def get_ios(self):
         return [ [ ] , [ ] ]

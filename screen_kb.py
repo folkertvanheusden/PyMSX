@@ -23,9 +23,6 @@ class screen_kb:
         self.keyboard_queue = []
         self.k_lock = threading.Lock()
 
-        self.debug_msg_lock = threading.Lock()
-        self.debug_msg = None
-
         self.init_screen()
 
         super(screen_kb, self).__init__()
@@ -130,11 +127,6 @@ class screen_kb:
         print('unexpected port %02x' % a)
 
         return 0x00
-
-    def debug(self, str_):
-        self.debug_msg_lock.acquire()
-        self.debug_msg = str_
-        self.debug_msg_lock.release()
 
     def stop(self):
         self.stop_flag = True

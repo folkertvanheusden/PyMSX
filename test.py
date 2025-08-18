@@ -3,6 +3,7 @@
 # (C) 2020 by Folkert van Heusden <mail@vanheusden.com>
 # released under AGPL v3.0
 
+import logging
 import sys
 from inspect import getframeinfo, stack
 from z80 import z80
@@ -47,10 +48,6 @@ def read_io(a):
  
 def write_io(a, v):
     io[a] = v
-
-def debug(x):
-#    print('%s <%02x/%02x>' % (x, io[0xa8], 0), file=sys.stderr)
-    pass
 
 def flag_str(f):
     flags = ''
@@ -2055,7 +2052,7 @@ def test_srl():
     my_assert(cpu.f == 0x01)
     my_assert(cpu.pc == 2)
 
-cpu = z80(read_mem, write_mem, read_io, write_io, debug)
+cpu = z80(read_mem, write_mem, read_io, write_io)
 
 test__flags()
 test__support()

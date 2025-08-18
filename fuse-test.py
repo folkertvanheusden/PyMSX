@@ -3,6 +3,7 @@
 # (C) 2020 by Folkert van Heusden <mail@vanheusden.com>
 # released under AGPL v3.0
 
+import logging
 import sys
 import traceback
 from inspect import getframeinfo, stack
@@ -56,11 +57,6 @@ def read_io(a):
 def write_io(a, v):
     io[a] = v
 
-debug_msgs = []
-
-def debug(x):
-    debug_msgs.append(x)
-
 def flag_str(f):
     flags = ''
 
@@ -77,36 +73,36 @@ def flag_str(f):
 
 def my_assert(f, r, what):
     if not r:
-        print(' *** FAIL FOR %s (%s) ***' % (f['id'], what))
-        print('==========================')
-        print('CURRENT')
-        print('-------')
-        print(cpu.reg_str())
+        logging.debug(' *** FAIL FOR %s (%s) ***' % (f['id'], what))
+        logging.debug('==========================')
+        logging.debug('CURRENT')
+        logging.debug('-------')
+        logging.debug(cpu.reg_str())
         caller = getframeinfo(stack()[1][0])
-        print('Flags: %s' % flag_str(cpu.f))
-        print('%s:%d' % (caller.filename, caller.lineno))
-        print('t-states: %d' % cpu.interrupt_cycles)
-        print('')
-        print('EXPECTED')
-        print('--------')
-        print('Flags: %s' % flag_str(f['r1'][0]))
-        print('AF %04x' % f['r1'][0])
-        print('BC %04x' % f['r1'][1])
-        print('DE %04x' % f['r1'][2])
-        print('HL %04x' % f['r1'][3])
-        print('AF_ %04x' % f['r1'][4])
-        print('BC_ %04x' % f['r1'][5])
-        print('DE_ %04x' % f['r1'][6])
-        print('HL_ %04x' % f['r1'][7])
-        print('IX %04x' % f['r1'][8])
-        print('IY %04x' % f['r1'][9])
-        print('SP %04x' % f['r1'][10])
-        print('PC %04x' % f['r1'][11])
-        print('memptr %04x' % f['r1'][12])
-        print('t-states %d' % f['r2'][6])
+        logging.debug('Flags: %s' % flag_str(cpu.f))
+        logging.debug('%s:%d' % (caller.filename, caller.lineno))
+        logging.debug('t-states: %d' % cpu.interrupt_cycles)
+        logging.debug('')
+        logging.debug('EXPECTED')
+        logging.debug('--------')
+        logging.debug('Flags: %s' % flag_str(f['r1'][0]))
+        logging.debug('AF %04x' % f['r1'][0])
+        logging.debug('BC %04x' % f['r1'][1])
+        logging.debug('DE %04x' % f['r1'][2])
+        logging.debug('HL %04x' % f['r1'][3])
+        logging.debug('AF_ %04x' % f['r1'][4])
+        logging.debug('BC_ %04x' % f['r1'][5])
+        logging.debug('DE_ %04x' % f['r1'][6])
+        logging.debug('HL_ %04x' % f['r1'][7])
+        logging.debug('IX %04x' % f['r1'][8])
+        logging.debug('IY %04x' % f['r1'][9])
+        logging.debug('SP %04x' % f['r1'][10])
+        logging.debug('PC %04x' % f['r1'][11])
+        logging.debug('memptr %04x' % f['r1'][12])
+        logging.debug('t-states %d' % f['r2'][6])
         for d in debug_msgs:
-            print(d)
-        print('')
+            logging.debug(d)
+        logging.debug('')
         # sys.exit(1)
 
 dk = screen_kb_dummy(io)
@@ -228,7 +224,7 @@ while True:
     if not descr:
         break
 
-    # print(descr)
+    # logging.debug(descr)
 
     cpu.reset()
     reset_mem()
@@ -255,7 +251,7 @@ while True:
 
     registers2 = fh.readline().rstrip('\n').rstrip(' ')
     parts = registers2.split()
-    # print(parts)
+    # logging.debug(parts)
     regs2 = [int(x, 16) for x in parts]
     regs2[6] = int(parts[6])
 

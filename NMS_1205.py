@@ -1,15 +1,15 @@
 # (C) 2020 by Folkert van Heusden <mail@vanheusden.com>
 # released under AGPL v3.0
 
+import logging
 import mido  # type: ignore
 import queue
 import threading
 import time
 
 class NMS_1205(threading.Thread):
-    def __init__(self, cpu, debug):
+    def __init__(self, cpu):
         self.cpu = cpu
-        self.debug = debug
 
         self.mpo = mido.open_output()
         self.mpi = mido.open_input()
@@ -88,7 +88,7 @@ class NMS_1205(threading.Thread):
                 self.outbufin = 0
 
         else:
-            self.debug('MIDI out buffer overrun')
+            logging.debug('MIDI out buffer overrun')
 
     def write_io(self, a: int, v: int) -> None:
         if a == 0x00:

@@ -4,6 +4,7 @@
 # released under MIT license
 
 import json
+import logging
 import sys
 import time
 from inspect import getframeinfo, stack
@@ -28,13 +29,10 @@ def read_io(a):
 def write_io(a, v):
     io[a] = v
 
-def debug(x):
-    print(x)
-
 dk = screen_kb_dummy(io)
 dk.start()
 
-cpu = z80(read_mem, write_mem, read_io, write_io, debug, dk)
+cpu = z80(read_mem, write_mem, read_io, write_io, dk)
 
 def fail(name, item, is_, should_be):
     print(f'{name}, Item {item} failed, is {is_} ({is_:08b}), should be {should_be}, ({should_be:08b}) ({sys.argv[1]})')

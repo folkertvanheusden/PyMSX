@@ -1,11 +1,12 @@
 # (C) 2020 by Folkert van Heusden <mail@vanheusden.com>
 # released under AGPL v3.0
 
+import logging
 import sys
 from typing import List
 
 class gen_rom:
-    def __init__(self, gen_rom_file, debug, offset=0x4000):
+    def __init__(self, gen_rom_file, offset=0x4000):
         print('Loading gen rom %s at %04x...' % (gen_rom_file, offset), file=sys.stderr)
 
         self.offset: int = offset
@@ -13,8 +14,6 @@ class gen_rom:
         fh = open(gen_rom_file, 'rb')
         self.rom: List[int] = [ int(b) for b in fh.read() ]
         fh.close()
-
-        self.debug = debug
 
     def get_ios(self):
         return [ [ ], [ ] ]

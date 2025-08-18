@@ -1,6 +1,7 @@
 # (C) 2020 by Folkert van Heusden <mail@vanheusden.com>
 # released under AGPL v3.0
 
+import logging
 import struct
 import sys
 from enum import Enum, IntFlag, IntEnum
@@ -11,7 +12,7 @@ class sunriseide:
         lowbyte = 1
         highbyte = 2
 
-    def __init__(self, disk_rom_file: str, debug, disk_image_file: str):
+    def __init__(self, disk_rom_file: str, disk_image_file: str):
         print('Loading disk rom %s...' % disk_rom_file, file=sys.stderr)
 
         fh = open(disk_rom_file, 'rb')
@@ -25,8 +26,6 @@ class sunriseide:
         self.word: int = 0
 
         self.control: int = 0xff
-
-        self.debug = debug
 
     def get_ios(self):
         return [ [ ] , [ ] ]
@@ -46,19 +45,19 @@ class sunriseide:
                 # FIXME process word
 
         elif (a & 0xbf04) == 0x0104:  # control
-            self.debug('sunrise-ide: set control to %02x' % v)
+            logging.debug('sunrise-ide: set control to %02x' % v)
             self.control = v
 
         elif a >= 0x7e00 and a <= 0x7eff:
             reg = a & 0x0f
 
-            self.debug('write %d %02x' % (reg, v))
+            logging.debug('write %d %02x' % (reg, v))
 
             if reg == 7:  # command execute register
                 pass
 
         else:
-            self.debug('Unexpected write: %04x %02x' % (a, v))
+            logging.debug('Unexpected write: %04x %02x' % (a, v))
 
     def read_mem(self, a: int) -> int:
         if (self.control & 1) == 1 and (a == 0x7e00 or (a >= 0x7c00 and a <= 0x7dff)):
@@ -78,7 +77,7 @@ class sunriseide:
         elif (self.control & 1) == 1 and a >= 0x7e00 and a <= 0x7eff:
             reg = a & 0x0f
 
-            self.debug('read %d' % reg)
+            logging.debug('read %d' % reg)
 
             if reg == 7:  # status register
                 return 0

@@ -3,6 +3,7 @@
 
 # implements VDP and also kb because of pygame
 
+import logging
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = 'hide'
 import pygame  # type: ignore
@@ -861,7 +862,7 @@ class vdp(threading.Thread):
                 self.poll_kb()
                 time.sleep(0.02)
 
-                #msg = self.debug_msg[0:79]
+                #msg = logging.debug_msg[0:79]
 
                 s = time.time()
 
@@ -915,11 +916,11 @@ class vdp(threading.Thread):
 
                 took = time.time() - s
 
-                #self.debug_msg_lock.acquire()
-                #if self.debug_msg:
+                #logging.debug_msg_lock.acquire()
+                #if logging.debug_msg:
                     #self.win.addstr(25, 0, msg)
                 #    pass  # FIXME
-                #self.debug_msg_lock.release()
+                #logging.debug_msg_lock.release()
 
         except Exception as e:
             print('VDP exception', e)

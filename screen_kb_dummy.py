@@ -26,8 +26,5 @@ class screen_kb_dummy:
     def read_io(self, a: int) -> int:
         return 0x00
 
-    def debug(self, str_):
-        pass
-
     def stop(self):
         pass

@@ -3,6 +3,7 @@
 # (C) 2020 by Folkert van Heusden <mail@vanheusden.com>
 # released under AGPL v3.0
 
+import logging
 import sys
 import time
 from inspect import getframeinfo, stack
@@ -10,10 +11,6 @@ from z80 import z80
 from screen_kb_dummy import screen_kb_dummy
 
 fh = None # open('debug.log', 'a+')
-
-def debug(x):
-    if fh:
-        fh.write('%s\n' % x)
 
 class msx:
     def __init__(self):
@@ -24,7 +21,7 @@ class msx:
         dk = screen_kb_dummy(self.io)
         dk.start()
 
-        self.cpu = z80(self.read_mem, self.write_mem, self.read_io, self.write_io, debug, dk)
+        self.cpu = z80(self.read_mem, self.write_mem, self.read_io, self.write_io, dk)
 
         self.reset()
 

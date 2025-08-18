@@ -1,6 +1,7 @@
 # (C) 2020 by Folkert van Heusden <mail@vanheusden.com>
 # released under AGPL v3.0
 
+import logging
 import math
 import mido  # type: ignore
 import os
@@ -16,9 +17,7 @@ class sound():
     T_AY_3_8910 = 0
     SCC = 1
 
-    def __init__(self, debug):
-        self.debug = debug
-
+    def __init__(self):
         self.ri = 0
         self.psg_regs = [ 0 ] * 16
         self.prev_reg13 = None
@@ -63,7 +62,7 @@ class sound():
                     data = os.read(self.pipein, 2)
                     a = data[0]
                     if a > 15:
-                        # self.debug('PSG: index out of range %d' % a)
+                        # logging.debug('PSG: index out of range %d' % a)
                         break
 
                     v = data[1]
@@ -235,7 +234,7 @@ class sound():
 
         elif a == 0xa1:
             self.psg_regs[self.ri] = v
-            self.debug('Sound %02x: %02x (%d)' % (self.ri, v, v))
+            logging.debug('Sound %02x: %02x (%d)' % (self.ri, v, v))
 
             packet = ( sound.T_AY_3_8910, self.ri, v )
             os.write(self.pipeout, bytearray(packet))

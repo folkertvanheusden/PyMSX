@@ -1,14 +1,14 @@
 # (C) 2020 by Folkert van Heusden <mail@vanheusden.com>
 # released under AGPL v3.0
 
+import logging
 import time
 from typing import List
 
 class RP_5C01:
-    def __init__(self, debug):
+    def __init__(self):
         self.ri: int = 0
         self.blocks = [ [ 0 for k in range(4)] for j in range(16)]
-        self.debug = debug
 
     def get_ios(self):
         return [ [ 0xb5 ] , [ 0xb4, 0xb5 ] ]
@@ -54,7 +54,7 @@ class RP_5C01:
             elif self.ri == 0x0c:
                 rc = (now.tm_year // 10) % 10
 
-            self.debug('RP_5C01: read %02x' % a)
+            logging.debug('RP_5C01: read %02x' % a)
 
         return rc | 0xf0
 
