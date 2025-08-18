@@ -2490,12 +2490,12 @@ class z80:
         self.set_flag_n(False)
         self.set_flag_h(False)
         self.set_flag_c((val & 1) == 1)
-        self.set_flag_z(val == 0)
         self.set_flag_s(False)
 
         val >>= 1
-        self.set_flag_pv(self.parity(val))
 
+        self.set_flag_pv(self.parity(val))
+        self.set_flag_z(val == 0)
         self.set_flag_53(val)
 
         self.write_mem(a, val)
