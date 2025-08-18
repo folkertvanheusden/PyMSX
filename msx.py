@@ -66,6 +66,8 @@ parser.add_option('-T', '--time', action='store_true', dest='time', help='enable
 
 if not options.debug_log is None:
     logging.basicConfig(filename=options.debug_log, encoding='utf-8', level=logging.DEBUG)
+    logging.getLogger().propagate = False
+    logging.getLogger().removeHandler(logging.getLogger().handlers[0])
 else:
     logging.getLogger().setLevel(logging.CRITICAL)
 
