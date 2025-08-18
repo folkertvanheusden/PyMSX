@@ -26,6 +26,9 @@ class z80:
         # self.debug_out('%s\t%s' % (x, self.reg_str()))
         self.debug_out(x)
 
+    def fake_in(self, v: int) -> None:
+        self.fake_in_value = v
+
     def reset(self) -> None:
         self.a: int = 0xff
         self.b: int = 0xff
@@ -58,11 +61,16 @@ class z80:
         self.interrupt_cycles: int = 0
         self.int: bool = False
 
+        self.fake_in_value = None
+
     def interrupt(self) -> None:
         if self.interrupts:
             self.int = True
 
     def in_(self, a: int) -> int:
+        if not self.fake_in_value is None:
+            return self.fake_in_value
+
         return self.read_io(a)
 
     def out(self, a: int, v: int) -> None:
@@ -484,6 +492,20 @@ class z80:
         except AssertionError as ae:
             self.debug('AssertionError main(%02X): %s' % (instr, ae))
             assert False
+
+        if self.debug_out:
+            assert self.a >= 0 and self.a <= 255
+            assert self.b >= 0 and self.b <= 255
+            assert self.c >= 0 and self.c <= 255
+            assert self.d >= 0 and self.d <= 255
+            assert self.e >= 0 and self.e <= 255
+            assert self.f >= 0 and self.f <= 255
+            assert self.h >= 0 and self.h <= 255
+            assert self.l >= 0 and self.l <= 255
+            assert self.ix >= 0 and self.ix <= 65535
+            assert self.iy >= 0 and self.iy <= 65535
+            assert self.sp >= 0 and self.sp <= 65535
+            assert self.pc >= 0 and self.pc <= 65535
 
         return took
 
@@ -1064,13 +1086,13 @@ class z80:
         val <<= 1
 
         self.set_flag_c(val > 255)
-        self.set_flag_z((val & 255) == 0)
-        self.set_flag_pv(self.parity(val & 0xff))
+        val &= 255
+        self.set_flag_z(val == 0)
+        self.set_flag_pv(self.parity(val))
         self.set_flag_s((val & 128) == 128)
         self.set_flag_n(False)
         self.set_flag_h(False)
 
-        val &= 255
         self.set_flag_53(val)
 
         self.write_mem(a, val)
@@ -1092,13 +1114,13 @@ class z80:
         val |= 1  # only difference with sla
 
         self.set_flag_c(val > 255)
+        val &= 255
         self.set_flag_z(val == 0)
-        self.set_flag_pv(self.parity(val & 0xff))
+        self.set_flag_pv(self.parity(val))
         self.set_flag_s((val & 128) == 128)
         self.set_flag_n(False)
         self.set_flag_h(False)
 
-        val &= 255
         self.set_flag_53(val)
 
         dst = src
@@ -1114,13 +1136,13 @@ class z80:
         val |= 1  # only difference with sla
 
         self.set_flag_c(val > 255)
+        val &= 255
         self.set_flag_z(val == 0)
-        self.set_flag_pv(self.parity(val & 0xff))
+        self.set_flag_pv(self.parity(val))
         self.set_flag_s((val & 128) == 128)
         self.set_flag_n(False)
         self.set_flag_h(False)
 
-        val &= 255
         self.set_flag_53(val)
 
         self.write_mem(a, val)
@@ -1143,13 +1165,13 @@ class z80:
         val >>= 1
         val |= old_7
 
+        val &= 255
         self.set_flag_z(val == 0)
-        self.set_flag_pv(self.parity(val & 0xff))
+        self.set_flag_pv(self.parity(val))
         self.set_flag_s((val & 128) == 128)
         self.set_flag_n(False)
         self.set_flag_h(False)
 
-        val &= 255
         self.set_flag_53(val)
 
         dst = src
@@ -1166,13 +1188,13 @@ class z80:
         val >>= 1
         val |= old_7
 
+        val &= 255
         self.set_flag_z(val == 0)
-        self.set_flag_pv(self.parity(val & 0xff))
+        self.set_flag_pv(self.parity(val))
         self.set_flag_s((val & 128) == 128)
         self.set_flag_n(False)
         self.set_flag_h(False)
 
-        val &= 255
         self.set_flag_53(val)
 
         self.write_mem(a, val)
@@ -1537,7 +1559,7 @@ class z80:
 
         self.set_flag_n(True)
         self.set_flag_h((after & 0x0f) == 0x0f)
-        self.set_flag_z(after == 0x00)
+        self.set_flag_z((after & 0xff) == 0x00)
         self.set_flag_s((after & 0x80) == 0x80)
 
         before_sign = (before & 0x80) == 0x80

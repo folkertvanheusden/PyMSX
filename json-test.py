@@ -51,6 +51,12 @@ for set in j:
 
     mem_reset = []
 
+    if 'ports' in set:
+        read_from_port = set['ports'][0][1]
+        cpu.fake_in(read_from_port)
+    else:
+        cpu.fake_in(None)
+
     for item in set['initial']:
         v = set['initial'][item]
 
